@@ -1,0 +1,142 @@
+{
+  "nonlinear_surrogates_150": {
+    "G2": {
+      "linear_ridge_fixed_1e3": 0.13184087999938854,
+      "nested_ridge": 0.12811995388834563,
+      "nested_kNN": 0.11687225990244554,
+      "nested_GP_RBF": 0.05176724458446624,
+      "nested_GBM_depth2": 0.1615950466013617
+    },
+    "E0": {
+      "linear_ridge_fixed_1e3": 0.10111617582937416,
+      "nested_ridge": 0.10015679718130266,
+      "nested_kNN": 0.0782734130720788,
+      "nested_GP_RBF": 0.04167060570939152,
+      "nested_GBM_depth2": -0.003948351093537639
+    },
+    "E1": {
+      "linear_ridge_fixed_1e3": 0.03603584869279863,
+      "nested_ridge": 0.011022406589098255,
+      "nested_kNN": 0.09152744888790798,
+      "nested_GP_RBF": -0.12480700230254449,
+      "nested_GBM_depth2": 0.01625572700514155
+    },
+    "E0+cov": {
+      "linear_ridge_fixed_1e3": 0.05711694243634757,
+      "nested_ridge": 0.056966852820798275,
+      "nested_kNN": 0.09411859997932026,
+      "nested_GP_RBF": 0.06069315949348386,
+      "nested_GBM_depth2": -0.08416317328117362
+    },
+    "All_precritical_11D": {
+      "linear_ridge_fixed_1e3": 0.03223201160991618,
+      "nested_ridge": 0.026234260884576477,
+      "nested_kNN": 0.13001074115388,
+      "nested_GP_RBF": 0.002380801666440724,
+      "nested_GBM_depth2": 0.15061349887336162
+    }
+  },
+  "jackknife_150_design": {
+    "max_Rpath_cell": {
+      "id": 178,
+      "family": "ellipses",
+      "f_nom": 0.2,
+      "n": 4,
+      "R_path": 0.2937709636002267
+    },
+    "levels": {
+      "G1": {
+        "base_ratio": 0.6931448038487553,
+        "jackknife_min": 0.6695162050339889,
+        "jackknife_max": 0.8968090494707126,
+        "without_max_Rpath_id178": 0.8968090494707126
+      },
+      "G2": {
+        "base_ratio": 0.7866174869624214,
+        "jackknife_min": 0.763540222914393,
+        "jackknife_max": 0.9938875134028425,
+        "without_max_Rpath_id178": 0.9938875134028425
+      },
+      "E0": {
+        "base_ratio": 0.3238169143644399,
+        "jackknife_min": 0.2645945061011697,
+        "jackknife_max": 0.3895233686309325,
+        "without_max_Rpath_id178": 0.3895233686309325
+      },
+      "E1": {
+        "base_ratio": 0.35144914147778056,
+        "jackknife_min": 0.2350709125491247,
+        "jackknife_max": 0.4034658705878771,
+        "without_max_Rpath_id178": 0.4034658705878771
+      }
+    }
+  },
+  "jackknife_SetB_G2_q5pct": {
+    "n_cells": 44,
+    "max_Rpath_cell": {
+      "bid": 67,
+      "family": "ellipses",
+      "R_path": 0.3024068343743705
+    },
+    "base_ratio": 1.0972379591595594,
+    "without_max_Rpath_bid67": 0.9771604424348567,
+    "jackknife_min": 0.9771604424348567,
+    "jackknife_max": 1.154986402397759
+  },
+  "extraction_sensitivity_6combos": {
+    "16_neigh_dc_0.85": {
+      "n_defined": 150,
+      "max_abs_diff_vs_baseline": 0.010270625705254,
+      "spearman_vs_baseline": 0.999932380853976,
+      "ratio_E0": 0.3290133442725199,
+      "ratio_G2": 0.7942329320677749,
+      "R2_LOCO_E0": 0.10007308276553262,
+      "R2_LOCO_G2": 0.1316180956297126
+    },
+    "16_neigh_dc_0.90": {
+      "n_defined": 150,
+      "max_abs_diff_vs_baseline": 2.4424906541753444e-15,
+      "spearman_vs_baseline": 1.0,
+      "ratio_E0": 0.33293373280062893,
+      "ratio_G2": 0.7895157452853225,
+      "R2_LOCO_E0": 0.10111617582937138,
+      "R2_LOCO_G2": 0.13184087999938832
+    },
+    "16_neigh_dc_0.95": {
+      "n_defined": 150,
+      "max_abs_diff_vs_baseline": 0.002012174066884642,
+      "spearman_vs_baseline": 1.0,
+      "ratio_E0": 0.3318360615791035,
+      "ratio_G2": 0.7857926565823192,
+      "R2_LOCO_E0": 0.10073954585709788,
+      "R2_LOCO_G2": 0.1315095249252729
+    },
+    "8_neigh_dc_0.85": {
+      "n_defined": 150,
+      "max_abs_diff_vs_baseline": 0.03914862300278568,
+      "spearman_vs_baseline": 0.996586790050901,
+      "ratio_E0": 0.3952018628215434,
+      "ratio_G2": 0.8061867448318348,
+      "R2_LOCO_E0": 0.11585478258175419,
+      "R2_LOCO_G2": 0.16275631059561968
+    },
+    "8_neigh_dc_0.90": {
+      "n_defined": 150,
+      "max_abs_diff_vs_baseline": 0.03914862300278568,
+      "spearman_vs_baseline": 0.9965974674614398,
+      "ratio_E0": 0.3893044753929694,
+      "ratio_G2": 0.8083221485299926,
+      "R2_LOCO_E0": 0.11477588097814762,
+      "R2_LOCO_G2": 0.16102857516376679
+    },
+    "8_neigh_dc_0.95": {
+      "n_defined": 150,
+      "max_abs_diff_vs_baseline": 0.03914862300278568,
+      "spearman_vs_baseline": 0.9965974674614398,
+      "ratio_E0": 0.3892918552652491,
+      "ratio_G2": 0.8082804617689563,
+      "R2_LOCO_E0": 0.11477286649897889,
+      "R2_LOCO_G2": 0.16102387048307243
+    }
+  }
+}

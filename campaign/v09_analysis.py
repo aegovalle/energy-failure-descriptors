@@ -62,9 +62,30 @@ SCOPES = {"all": np.ones(len(X), bool), "inc": (X.family != "laminate").values,
           "n>1": ((X.family != "laminate") & (X.n > 1)).values}
 LGRID = np.r_[0, np.geomspace(0.01, 100, 81)]
 
+def mks_fold_internal_loco(S2_sub, y, groups, n_comp=10, ridge=1e-3):
+    """Fit n_comp-component 2-point autocovariance SVD and z-score strictly inside each training fold."""
+    y = np.asarray(y, float)
+    folds = [np.flatnonzero(groups == g) for g in np.unique(groups)]
+    pred = np.zeros_like(y)
+    for fo in folds:
+        tr = np.setdiff1d(np.arange(len(y)), fo)
+        mtr = S2_sub[tr].mean(0)
+        _, _, Vt_tr = np.linalg.svd(S2_sub[tr] - mtr, full_matrices=False)
+        Xtr = (S2_sub[tr] - mtr) @ Vt_tr[:n_comp].T
+        Xfo = (S2_sub[fo] - mtr) @ Vt_tr[:n_comp].T
+        mu = Xtr.mean(0)
+        sd = np.where(Xtr.std(0) > 1e-12, Xtr.std(0), 1.0)
+        Atr = np.column_stack([np.ones(len(tr)), (Xtr - mu) / sd])
+        Afo = np.column_stack([np.ones(len(fo)), (Xfo - mu) / sd])
+        reg = ridge * np.eye(Atr.shape[1]); reg[0, 0] = 0.0
+        pred[fo] = Afo @ np.linalg.solve(Atr.T @ Atr + reg, Atr.T @ y[tr])
+    return 1.0 - np.sum((y - pred) ** 2) / np.sum((y - y.mean()) ** 2)
+
+
 rows, mc_rows = [], []
 for sc, msk in SCOPES.items():
     D = X[msk].reset_index(drop=True)
+    S2_sc = S2[msk]
     II, JJ = pair_index(len(D))
     same_cell = (D.cell.values[II] == D.cell.values[JJ])
     tcopy = same_cell & (D.n.values[II] == 1) & (D.family.values[II] == "disks")
@@ -77,12 +98,16 @@ for sc, msk in SCOPES.items():
                 continue
             Z = zscore(D[cols].values)
             o = omega_sel(Z, R, 0.01, NPERM, rng, II=II, JJ=JJ)
-            sl, _ = surrogate_cv(D[cols].values, R, D.cell.values, 1, 5, rng)
+            if lv.startswith("MKS"):
+                r2_loco_val = mks_fold_internal_loco(S2_sc, R, D.cell.values, n_comp=int(lv[3:]))
+            else:
+                sl, _ = surrogate_cv(D[cols].values, R, D.cell.values, 1, 5, rng)
+                r2_loco_val = sl["R2"]
             e = mcshane(Z, R, [0, 1, 3, 10])
             r = dict(scope=sc, n=len(D), target=tn, level=lv, ratio=o["ratio"], p_perm=o["p_perm"],
                      null_q05=o["null_q05"], nq=o["nq"], npairs=o["npairs"],
                      within_cell=int(np.sum(o["sel"] & same_cell)),
-                     transl_copies=int(np.sum(o["sel"] & tcopy)), R2_loco=sl["R2"],
+                     transl_copies=int(np.sum(o["sel"] & tcopy)), R2_loco=r2_loco_val,
                      e_L0=e[0], e_L1=e[1], e_L3=e[2], e_L10=e[3])
             if tn in NOISE:
                 r["L_needed"] = lipschitz_needed(Z, R, NOISE[tn])

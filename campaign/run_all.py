@@ -1,16 +1,24 @@
-"""Single entry point that reproduces every number, table and figure of Draft v0.9.
+"""Single entry point that reproduces every number, table and figure of the revised IJSS manuscript (v1.0).
 
-    python run_all.py              # analysis only, from the stored raw outputs (minutes)
-    python run_all.py --solve      # also re-run all solves (about 120 CPU-hours for the phase field)
+    python run_all.py              # analysis, verification, figures & tables from stored raw outputs (minutes)
+    python run_all.py --solve      # also re-run all FFT and periodic FEM solves from scratch
     python run_all.py --solve -j 24
 
 Stages (in order). Solves are cached and resumable; analysis stages are deterministic
-(fixed random seeds).
+(fixed random seeds) and include the two SHA-256-frozen validation protocols (blind/ and tcd_frozen/),
+the IJSS revision campaigns (resolution up to N=375, weak-strip study, 4-level ell/L scaling,
+independent periodic FEniCSx Q1/Gmsh P1 benchmark), statistical sensitivity/power/nonlinear-surrogate
+audits, certified global torus path-cost verification, and final vector figure & table generation.
 """
 import argparse
+import importlib.util
+import platform
 import subprocess
 import sys
 import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
 
 SOLVE = [
     ("elastic campaign (216 RVEs + 36 at N=255)", ["campaign_run.py"]),
@@ -26,7 +34,10 @@ SOLVE = [
     ("blind set: phase field", ["blind_pf.py", "{j}"]),
     ("frozen J_1.5ell test: generation + elastic (protocol frozen in tcd_frozen/)", ["tcd_frozen/tcd_frozen.py", "generate"]),
     ("frozen J_1.5ell test: phase field", ["tcd_frozen/tcd_frozen.py", "pf", "{j}"]),
+    ("IJSS rev: weak-strip (24 cells), k_r & load-step (18 cells), N=375 convergence & 4-level ell/L scaling",
+     ["rev_ijss/rev_pf_campaigns.py", "-j", "{j}"]),
 ]
+
 ANALYSE = [
     ("elastic ladders and figures", ["campaign_analyze.py"]),
     ("elastic counterexample at three resolutions", ["check_counterexample.py"]),
@@ -58,14 +69,42 @@ ANALYSE = [
     ("v0.9: frozen J_1.5ell test, exploratory diagnostics (not decision rules)", ["tcd_frozen/tcd_exploratory.py"]),
     ("v0.9: figures", ["v09_figures.py"]),
     ("v0.9: supplementary tables", ["v09_supp_tables.py"]),
+    ("IJSS rev: conditional sensitivity (11 configs), 200-rep power, nested TCD comparators & Arm-B scaling",
+     ["rev_ijss/rev_reanalysis.py"]),
+    ("IJSS rev: C1/C2 bootstrap & residuals, nonlinear R_path surrogates, jackknife, laminate benchmark & timings",
+     ["rev_ijss/rev_reanalysis_part2.py"]),
+    ("IJSS rev: certified global torus path-cost & cycle-space audit across all stored damage fields",
+     ["rev_ijss/verify_global_torus_s4.py"]),
+    ("IJSS rev: Hill-Mandel Jensen share swap, fold-internal LOCO/MKS10 + OOF ledger & J_r^(centre m) check",
+     ["rev_ijss/rev_integral_checks.py"]),
+    ("IJSS rev: build revised supplementary tables (S1-S15) and all 14 vector figures",
+     ["rev_ijss/build_supp_tables.py"]),
+    ("IJSS rev: render all 14 publication vector figures",
+     ["rev_ijss/rev_build_figures.py"]),
 ]
+
+
+def run_fem_solve_stage(j):
+    """Run independent periodic FEniCSx (DOLFINx + Gmsh) AT1 benchmark natively or via WSL."""
+    script = HERE / "rev_ijss" / "fem_dolfinx_benchmark.py"
+    print(f"\n=== IJSS rev: independent periodic FEniCSx AT1 benchmark: {script.name}", flush=True)
+    t0 = time.time()
+    if importlib.util.find_spec("dolfinx") is not None:
+        subprocess.run([sys.executable, "-u", str(script), "-j", str(min(j, 6))], cwd=str(HERE), check=True)
+    elif platform.system() == "Windows":
+        s = str(script.resolve()).replace("\\", "/")
+        wsl_path = f"/mnt/{s[0].lower()}{s[2:]}"
+        subprocess.run(["wsl", "-e", "python3", "-u", wsl_path, "-j", str(min(j, 6))], check=True)
+    else:
+        raise RuntimeError("DOLFINx not found in current Python environment; install FEniCSx >= 0.10 to run --solve FEM stage.")
+    print(f"=== done in {time.time() - t0:.0f} s", flush=True)
 
 
 def run(label, args, j):
     cmd = [sys.executable, "-u"] + [a.format(j=j) for a in args]
     print(f"\n=== {label}: {' '.join(cmd[2:])}", flush=True)
     t0 = time.time()
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, cwd=str(HERE), check=True)
     print(f"=== done in {time.time() - t0:.0f} s", flush=True)
 
 
@@ -74,7 +113,11 @@ def main():
     ap.add_argument("--solve", action="store_true")
     ap.add_argument("-j", type=int, default=16)
     a = ap.parse_args()
-    for label, args in (SOLVE if a.solve else []) + ANALYSE:
+    if a.solve:
+        for label, args in SOLVE:
+            run(label, args, a.j)
+        run_fem_solve_stage(a.j)
+    for label, args in ANALYSE:
         run(label, args, a.j)
 
 

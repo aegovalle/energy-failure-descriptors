@@ -1,23 +1,34 @@
-# Outputs are generated locally by run_all.py and are not tracked
-campaign/*.csv
-campaign/*.json
-campaign/*.txt
+# Bulky raw field archives (.npz/.npy) are generated locally by `python run_all.py --solve`
 campaign/*.npz
 campaign/*.npy
+campaign/*.txt
 campaign/pf_out/
 campaign/pf_var/
 campaign/pf_res/
-campaign/blind/*.csv
-campaign/blind/*.json
 campaign/blind/*.npz
+campaign/blind/*.json
 campaign/blind/pf_out/
-campaign/tcd_frozen/*.csv
-campaign/tcd_frozen/*.json
-!campaign/tcd_frozen/tcd_results.json
 campaign/tcd_frozen/*.npz
 campaign/tcd_frozen/pf_out/
-figures/*.pdf
+campaign/rev_ijss/pf_rev_out/
+campaign/rev_ijss/fem_benchmark_outputs/*.npz
+campaign/rev_ijss/fem_benchmark_outputs/*.msh
+campaign/rev_ijss/ckpt_*.json
+
+# Explicitly track frozen results, compact per-cell descriptor tables, OOF predictions, and figures
+!campaign/tcd_frozen/tcd_results.json
+!campaign/*.csv
+!campaign/blind/*.csv
+!campaign/tcd_frozen/*.csv
+!campaign/rev_ijss/*.py
+!campaign/rev_ijss/*.csv
+!campaign/rev_ijss/*.json
+!campaign/rev_ijss/fem_benchmark_outputs/fem_benchmark_summary.json
+!campaign/rev_ijss/fem_benchmark_outputs/fem_benchmark_curves.json
+!figures/*.pdf
+
 figures/*.png
 __pycache__/
+*.pyc
 *.log
 .DS_Store

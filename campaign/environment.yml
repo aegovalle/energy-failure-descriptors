@@ -2,9 +2,14 @@ name: energy-failure-descriptors
 channels:
   - conda-forge
 dependencies:
-  - python=3.14
-  - numpy=2.4
-  - scipy=1.17
-  - pandas=3.0
-  - matplotlib=3.10
-  # tested with numpy 2.4.4, scipy 1.17.1, pandas 3.0.3, matplotlib 3.10.9 (Windows 11, 32 logical cores)
+  - python>=3.11
+  - numpy>=2.0
+  - scipy>=1.13
+  - pandas>=2.2
+  - matplotlib>=3.9
+  - scikit-learn>=1.5
+  # Primary FFT & statistical environment tested with Python 3.14, numpy 2.4.4, scipy 1.17.1,
+  # pandas 3.0.3, matplotlib 3.10.9, scikit-learn 1.6+ (Windows 11 / Linux, 32 logical cores).
+  # Optional for re-running the independent periodic finite-element benchmark from scratch
+  # (`campaign/rev_ijss/fem_dolfinx_benchmark.py` via `python run_all.py --solve`):
+  #   conda install -c conda-forge fenics-dolfinx>=0.10 gmsh python-gmsh mpi4py petsc4py

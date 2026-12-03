@@ -178,10 +178,12 @@ def _feats(Z, deg):
 
 
 def surrogate_cv(Xd, R, groups=None, deg=1, k=5, rng=None, ridge=1e-3):
-    """Cross-validated surrogate. groups=None: random k-fold; otherwise
-    leave-one-group-out (e.g. nominal cell). Returns R2, RMSE, einf."""
-    Z, keep = standardize(Xd)
-    Phi = _feats(Z[:, keep], deg)
+    """Cross-validated surrogate with strict training-fold standardization.
+    groups=None: random k-fold; otherwise leave-one-group-out (e.g. nominal cell).
+    Returns R2, RMSE, einf."""
+    X = np.asarray(Xd, float)
+    if X.ndim == 1:
+        X = X[:, None]
     n = len(R)
     pred = np.zeros(n)
     if groups is None:
@@ -192,9 +194,15 @@ def surrogate_cv(Xd, R, groups=None, deg=1, k=5, rng=None, ridge=1e-3):
         folds = [np.flatnonzero(g == u) for u in np.unique(g)]
     for fo in folds:
         tr = np.setdiff1d(np.arange(n), fo)
-        A = Phi[tr]
+        s_tr = X[tr].std(0)
+        keep = s_tr > 1e-9
+        mu_tr = X[tr, :][:, keep].mean(0)
+        Ztr = (X[tr, :][:, keep] - mu_tr) / s_tr[keep]
+        Zfo = (X[fo, :][:, keep] - mu_tr) / s_tr[keep]
+        A = _feats(Ztr, deg)
+        A_fo = _feats(Zfo, deg)
         c = np.linalg.solve(A.T @ A + ridge * np.eye(A.shape[1]), A.T @ R[tr])
-        pred[fo] = Phi[fo] @ c
+        pred[fo] = A_fo @ c
     ss = np.sum((R - R.mean()) ** 2)
     return dict(R2=float(1 - np.sum((R - pred) ** 2) / ss),
                 RMSE=float(np.sqrt(np.mean((R - pred) ** 2))),

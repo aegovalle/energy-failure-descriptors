@@ -1,27 +1,29 @@
 # Energy and failure select different descriptors
 
-Code and frozen blind-validation protocol for the manuscript
+Code, frozen prospective validation protocols, periodic FFT and finite-element phase-field benchmarks, and per-cell descriptor / out-of-fold prediction tables for the revised manuscript:
 
-> A.E. Gómez-Ovalle and C. Ramírez Ovalle, *Energy and failure select different descriptors:
-> counterexample-driven descriptor discovery in heterogeneous solids*, submitted to the
-> International Journal of Solids and Structures (2026).
+> A.E. Gómez-Ovalle and C. Ramírez Ovalle, *Energy and failure select different descriptors: counterexample-driven descriptor discovery in heterogeneous solids*, revised for the *International Journal of Solids and Structures* (`IJSS-D-26-02552`, 2026).
 
-## Contents
+## Repository structure
 
 | Path | Content |
 |---|---|
-| `campaign/fft_rve.py` | Moulinec–Suquet elastic FFT solver, RVE generators, elastic descriptors and weakest-link hazard |
-| `campaign/pf_fft.py` | AT1 hybrid phase-field FFT solver |
-| `campaign/campaign_run.py`, `pf_campaign.py`, `pf_resolution.py`, `pf_variants.py`, `pf_variant_elastic.py` | elastic and phase-field campaigns, resolution check, model variants |
-| `campaign/blind/` | frozen blind-validation protocol (`blind_protocol.md`) and its SHA-256 hash and time stamp (`blind_protocol.sha256`) |
-| `campaign/tcd_frozen/` | frozen protocol (`tcd_protocol.md`), analysis script (`tcd_frozen.py`) and SHA-256 hashes (`tcd_protocol.sha256`) of the prospective test of the critical-distance onset intensity |
-| `campaign/blind_*.py` | generation, phase-field solves and analysis of the blind sets (decision rules evaluated exactly as frozen) |
-| `campaign/descr_tools.py` and the remaining `*.py` | descriptors (ligament, minimum cut, critical-distance onset), equal-coverage statistic, conditional tests, exact bound, power analysis, tables and figures |
-| `campaign/run_all.py` | single entry point |
-| `campaign/environment.yml` | software environment |
+| `campaign/fft_rve.py` | Moulinec–Suquet elastic FFT solver, periodic RVE generators, elastic descriptors and nonlocal weakest-link hazard |
+| `campaign/pf_fft.py` | Periodic AT1 hybrid phase-field FFT solver (staggered spectral displacement + preconditioned CG damage) |
+| `campaign/descr_tools.py` | Ligament amplification $A_\ell$, minimum-cost periodic crack path (`min_path`), and strict fold-internal leave-one-stratum-out (`surrogate_cv`) |
+| `campaign/campaign_run.py`, `pf_campaign.py`, `pf_resolution.py`, `pf_variants.py` | Design elastic and AT1 phase-field campaigns (216 RVEs), resolution checks, and physical model variants |
+| `campaign/v09_fields.py`, `v09_analysis.py`, `v09_stats.py` | Phase-wise strain covariances, Amor-split statistics, fold-internal 2-point autocovariance SVD (`MKS5/10/20`), equal-coverage statistic $\Omega_\Psi(q)$, McShane bounds, and conditional permutation tests |
+| `campaign/blind/` | SHA-256-frozen blind validation protocol (`blind_protocol.md`, `blind_protocol.sha256`) and per-cell blind tables (`blind_elastic.csv`, `blind_pf.csv`) |
+| `campaign/tcd_frozen/` | SHA-256-frozen prospective critical-distance protocol (`tcd_protocol.md`, `tcd_frozen.py`, `tcd_protocol.sha256`), decision outcomes (`tcd_results.json`), and Sets C1/C2 tables |
+| `campaign/rev_ijss/fem_dolfinx_benchmark.py`, `at1_q1_periodico.py` | Independent periodic FEniCSx (`DOLFINx` + `dolfinx_mpc` + curved-interface `Gmsh` $P_1$ and pixel-matched $Q_1$) AT1 phase-field benchmark and stored outputs (`fem_benchmark_outputs/`) |
+| `campaign/rev_ijss/verify_global_torus_s4.py` | Exact spanning-tree cycle-space winding test on $G_{\mathbb{T}^2}$ and certified global torus path-cost solver ($m\ge 1$ padded covering band, Supplementary Section S4) |
+| `campaign/rev_ijss/rev_pf_campaigns.py` | Extended AT1 campaigns: weak-strip removal/relocation (24 cells), $k_{\rm r}$ and $\Delta\bar\varepsilon$ sweeps (18 cells), $N=375$ 5-smooth grid convergence (14 cells incl. top-6 curvature), and 4-level $\ell/L$ scaling at fixed geometry (45 cells) |
+| `campaign/rev_ijss/rev_reanalysis.py`, `rev_reanalysis_part2.py` | Conditional test sensitivity across 11 configurations, 200-replicate conditional power calibration, nested LOCO critical-distance comparators ($J_r, J_r^\psi, J_r^m, S_r$), nonlinear $R_{\rm path}$ surrogates ($k$NN, GP, GBDT), and C1/C2 residual diagnostics |
+| `campaign/rev_ijss/rev_integral_checks.py` | Mechanics-preserving (Hill–Mandel share $t_i = f_{m,i}\Delta^E_{m,i}/D_i$) conditional permutation check, strict fold-internal LOCO & MKS10 audit, per-cell out-of-fold prediction ledger (`oof_predictions_150.csv`), and intermediate centre-restricted comparator $J_r^{\mathrm{centre}\,m}$ |
+| `campaign/rev_ijss/build_supp_tables.py`, `rev_build_figures.py` | Automated generators for Supplementary Tables S1–S15 and all 14 vector figures (`figures/*.pdf`) |
+| `campaign/run_all.py` | Single master entry point (`python run_all.py` from `campaign/`) |
 
-Numerical outputs (tables, fields, damage maps) are not stored in the repository; they are regenerated by the
-code and are available from the corresponding author (aegovalle@ubu.es) on reasonable request.
+Compact per-cell descriptor CSVs (`campaign/*.csv`, `campaign/blind/*.csv`, `campaign/tcd_frozen/*.csv`), out-of-fold predictions (`campaign/rev_ijss/oof_predictions_150.csv`), and summary JSONs (`campaign/rev_ijss/*.json`) are included directly in the repository so every table and per-cell prediction can be inspected or verified in seconds without re-running 120+ CPU-hours of phase-field solves. Bulky raw field archives (`.npz`/`.npy`) are regenerated by `python run_all.py --solve` or available from the corresponding author (`aegovalle@ubu.es`) upon request.
 
 ## Reproducing the results
 
@@ -29,40 +31,33 @@ code and are available from the corresponding author (aegovalle@ubu.es) on reaso
 conda env create -f campaign/environment.yml
 conda activate energy-failure-descriptors
 cd campaign
-python run_all.py --solve -j 24   # all solves, then every table and figure (phase field: about 120 CPU-hours)
-python run_all.py                 # analysis only, once the outputs exist (minutes)
+
+# 1. Fast verification of fold-internal LOCO, Hill-Mandel swaps, and per-cell OOF predictions (~20 s):
+python rev_ijss/rev_integral_checks.py
+
+# 2. Full analysis, statistical tables, certified S4 torus check, and figures from stored raw outputs (minutes):
+python run_all.py
+
+# 3. Re-run all elastic FFT, AT1 phase-field FFT, and periodic FEniCSx FEM solves from scratch:
+python run_all.py --solve -j 24
 ```
 
-Random seeds are fixed; solves are cached and resumable. Figures are written to `figures/`.
+*(Note: running the periodic curved-interface FEM stage in `--solve` requires `fenics-dolfinx>=0.10`, `dolfinx_mpc`, and `gmsh` as listed in `campaign/environment.yml`.)*
 
-## Blind validation protocol
+## Frozen validation protocols (SHA-256)
 
-The protocol was written and hashed before any blind microstructure was generated.
-
+### Protocol 1 — Prospective test of *a priori* ligament amplification $A_\ell$
 ```
 6EF6E7E2AF0A5905CEAF5258400B36BDBC94BC4EFFFED47BF4745BBF2AAEB943  blind_protocol.md  frozen 2026-10-08T21:44:30.9261056+02:00
 ```
 
-The time stamp in `blind_protocol.sha256` is local (file system); it was not certified by a third party.
-The public commit history fixes the protocol from the date of publication of this repository onwards.
-
-## Frozen test of the critical-distance onset intensity
-
-`campaign/tcd_frozen/tcd_protocol.md` and `campaign/tcd_frozen/tcd_frozen.py` were hashed and committed to this
-repository before any cell of that test was generated; the commit date is the verifiable time stamp.
-The outcome of the decision rules, as produced by `tcd_frozen.py analyze`, is in `campaign/tcd_frozen/tcd_results.json`
-(H1 confirmed, H2 confirmed, H3 refuted).
-
+### Protocol 2 — Frozen prospective test of critical-distance onset intensity $J_{1.5\ell}$ (Sets C1 & C2)
 ```
 30046521CA8368F47B2DE402BFDF321887A812FCB92AB99320BA6B3C14C5C4AA  tcd_protocol.md
 6D9C251500EE47057B4F637A0C657EDED2FC78917261BA3E802EF4BABAB647A6  tcd_frozen.py
-frozen 2026-11-02T12:57:33+01:00 (local clock; the verifiable time stamp is the public commit date)
 ```
+Outcomes produced by `tcd_frozen.py analyze` are recorded in `campaign/tcd_frozen/tcd_results.json` (H1 confirmed on Set C1 with $R^2_{\rm oos}=0.9051$; H2 confirmed; H3 not confirmed on higher-multiplicity Set C2 with $R^2_{\rm oos}=0.6889 < 0.70$).
 
-## Licence
+## Licence & Citation
 
-MIT (`LICENSE`).
-
-## Citation
-
-See `CITATION.cff`. Please cite the article.
+Released under the MIT Licence (`LICENSE`). Please cite the article (`CITATION.cff`).

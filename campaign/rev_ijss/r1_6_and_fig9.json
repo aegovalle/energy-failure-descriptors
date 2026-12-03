@@ -1,0 +1,53 @@
+{
+  "design_all": {
+    "n_states": 216,
+    "n_families": 3,
+    "n_nominal_cells": 30,
+    "laminates": {
+      "states": 36,
+      "nominal_cells": 12,
+      "realizations_per_nominal_layercount": 3
+    },
+    "disks_n1": {
+      "states": 30,
+      "nominal_cells": 3,
+      "note": "translation copies within each f"
+    },
+    "multi_inclusion_n_gt_1": {
+      "states": 150,
+      "nominal_cells": 15,
+      "disks_nominal_cells": 9,
+      "ellipses_nominal_cells": 6,
+      "realizations_per_nominal_cell": 10
+    }
+  },
+  "blind_set_A_B": {
+    "set_A_elastic_states": 90,
+    "set_B_pf_states": 45,
+    "nominal_cells": 15,
+    "note": "same 15 multi-inclusion nominal cells, new RNG seed"
+  },
+  "blind_set_O": {
+    "elastic_states": 30,
+    "pf_states": 12,
+    "nominal_cells": 6,
+    "note": "new morphological regime: ellipses with aspect ratio 6 (n=4,9,16; f=0.1,0.2)"
+  },
+  "prospective_tcd_C1_C2": {
+    "C1_states": 30,
+    "C1_nominal_cells": 15,
+    "C2_states": 12,
+    "C2_nominal_cells": 6,
+    "note": "C2 extrapolates inclusion multiplicity: disks n=25, ellipses AR=3 n=16"
+  },
+  "fig9_correlation": {
+    "corr_180_inclusions_including_n1": -0.9177957597948678,
+    "corr_150_multi_inclusion_n_gt_1": -0.8699591590531841,
+    "corr_150_by_f": {
+      "0.1": -0.8735259732755297,
+      "0.2": -0.8503179110183096,
+      "0.3": -0.9076866127469361
+    },
+    "partial_corr_150_given_onset": -0.5543236170031994
+  }
+}
